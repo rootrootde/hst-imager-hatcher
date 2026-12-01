@@ -6,15 +6,48 @@ This fork carries HST console fixes used by Emu68 Hatcher.
 
 - Upstream: https://github.com/henrikstengaard/hst-imager
 - Fork: https://github.com/rootrootde/hst-imager-hatcher
-- Base: release 2.0.719, commit 4056377d2f62acec1e46cb6afeea6d4f8b723293
-- Local update branch: hatcher/2.0.719
-- Previous release branches: hatcher/1.7.649, hatcher/macos-raw
+- Base: upstream main 2.0.730 (unreleased), commit 9ab4265d
+- Local update branch: hatcher/2.0.730
+- Previous release branches: hatcher/2.0.719, hatcher/1.7.649, hatcher/macos-raw
 - origin points to the fork; upstream points to the original project.
 
-The current package version is 2.0.719-hatcher.1: the 1.7.649-hatcher.3
-patches rebased onto upstream 2.0.719 without conflicts, built with .NET 10.
-The release workflow built and tested it on all six targets. Published
-2026-10-27; Windows and macOS hardware tests with Hatcher passed the same day.
+The next package version is 2.0.730-hatcher.1: the 2.0.719-hatcher.1
+commits cherry-picked onto upstream main at 9ab4265 (2026-11-26). Upstream
+has no 2.0.730 release; its build workflow derives the number from the
+2.0.0 Version in src/Directory.Build.props and the commit count (730).
+The reason for the update is Smart File System support: SFS\0 read, write
+and format come from upstream (#103, Hst.Amiga 1.0.291), not from this fork.
+The base also contains the media manager split (#99), the volume rewrite of
+fs commands (#102) and the recovery command (#104).
+
+One cherry-pick conflicted. In ImageVerifier, upstream added size-zero
+guards to the remaining-time and total-time lines next to the fork's
+transfer-rate guard. The resolution keeps upstream's guards and the fork's
+TimeHelper.CalculateBytesPerSecond call. CommandFactory, CommandHandler,
+WriteCommand and StreamCopier merged without conflicts; `--verify-after`,
+the macOS raw-disk path and the Win32 flush guard are unchanged. The
+version strings in the release workflow and the packaging script were
+moved from 2.0.719 to 2.0.730.
+
+2.0.719-hatcher.1 was published 2026-10-27; Windows and macOS hardware
+tests with Hatcher passed the same day. Those results do not carry over:
+repeat hardware acceptance (flash with verification on Windows and macOS)
+before publishing 2.0.730-hatcher.1.
+
+Local checks on macOS arm64 with .NET SDK 10.0.404 on 2026-12-01: 1248
+core tests passed and one was skipped (it is skipped upstream too); all 33
+console tests passed. A 7633-file tree copied to two SFS\0 partitions and
+read back was byte-identical; SFS keeps whole seconds only, so hundredths in
+timestamps are lost. The PFS3 round trip is unchanged. Formatting works at
+127 GiB and fails at 129 GiB with the formatter's size error. `rdb fs add`
+reads version 1.279 from the Aminet SmartFilesystem handler without version
+arguments. SmartFilesystem 1.279 in Amiberry mounted the partitions from the
+RDB handler; SFScheck reported no errors before the first write and again
+after the real handler copied and deleted files. Emu68 Hatcher built the
+same PFS3 image with 2.0.719-hatcher.1 and with this build (6766 entries, no
+differences), and an SFS image that booted to Workbench in Amiberry. Not yet
+done: hardware acceptance on Windows and macOS, and an SFS boot under Emu68
+on real hardware.
 
 Two upstream changes in 2.0.719 affect Windows physical drives. Writable
 drives go through DeferredStartWriteStream, which keeps the first MiB in
@@ -254,13 +287,13 @@ measurements above apply only to interleaved verification.
 
 ## Builds and releases
 
-The **Hatcher console release** workflow runs for 2.0.719-hatcher.*
+The **Hatcher console release** workflow runs for 2.0.730-hatcher.*
 tags or manual dispatch. It runs the core and console tests on native x64
 and ARM64 runners for macOS, Windows and Linux, builds with .NET 10 and
 creates a draft prerelease after all six jobs succeed.
 An existing release version is rejected. The workflow does not publish it.
 
-Versions use 2.0.719-hatcher.N, with N starting at 1. The packaging script
+Versions use 2.0.730-hatcher.N, with N starting at 1. The packaging script
 retains upstream's self-contained single-file and ReadyToRun settings,
 the hst.imager executable name (hst.imager.exe on Windows), scripts and license notices. Each archive has
 SHA-256 and MD5 checksum files with LF line endings on every platform;
@@ -269,8 +302,8 @@ and line endings before uploading artifacts.
 Local archives record the source commit and whether the checkout was modified.
 
 ```sh
-bash src/publish-hatcher-console.sh osx-arm64 2.0.719-hatcher.1 /tmp/hatcher-release
-bash src/publish-hatcher-console.sh osx-x64 2.0.719-hatcher.1 /tmp/hatcher-release
+bash src/publish-hatcher-console.sh osx-arm64 2.0.730-hatcher.1 /tmp/hatcher-release
+bash src/publish-hatcher-console.sh osx-x64 2.0.730-hatcher.1 /tmp/hatcher-release
 # Other runtimes: linux-x64, linux-arm64, win-x64, win-arm64.
 ```
 
@@ -284,7 +317,7 @@ archive checksums in Emu68 Hatcher's
 The release URL pattern is:
 
 ```text
-https://github.com/rootrootde/hst-imager-hatcher/releases/download/2.0.719-hatcher.N/hst-imager_v2.0.719-hatcher.N_console_PLATFORM_ARCH.zip
+https://github.com/rootrootde/hst-imager-hatcher/releases/download/2.0.730-hatcher.N/hst-imager_v2.0.730-hatcher.N_console_PLATFORM_ARCH.zip
 ```
 
 Use the published archive's MD5 for the hash field. The downloader uses its
